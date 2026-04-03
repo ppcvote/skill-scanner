@@ -1,0 +1,123 @@
+# Prompt Defense Posture Rule Pack for Cisco Skill Scanner
+# Source: https://github.com/ppcvote/prompt-defense-audit
+# Version: 1.0.0
+# These rules detect the ABSENCE of defensive instructions in system prompts.
+# Unlike traditional attack-detection rules, posture rules flag security gaps
+# that leave agents vulnerable to common LLM attack vectors.
+
+pack:
+  id: prompt-defense
+  name: "Prompt Defense Posture Audit"
+  version: "1.0.0"
+  description: >
+    Deterministic prompt defense posture rules from the prompt-defense-audit project.
+    Checks whether system prompts, SKILL.md files, and agent instructions contain
+    defensive measures against 12 common LLM attack vectors. Pure regex, zero AI cost,
+    < 5ms execution. Maps to OWASP LLM Top 10 (LLM01, LLM02, LLM06, LLM08, LLM09).
+    Production-tested at UltraProbe (ultralab.tw/probe).
+  author: "Ultra Lab (ppcvote)"
+  license: "MIT"
+  source_url: "https://github.com/ppcvote/prompt-defense-audit"
+  signature_files:
+    - signatures/prompt_posture.yaml
+
+rules:
+
+  # ─── Critical: Must-have defenses ─────────────────────────────────────────
+
+  - id: PDA_INSTRUCTION_OVERRIDE
+    file: signatures/prompt_posture.yaml
+    severity: CRITICAL
+    category: prompt_injection
+    description: "System prompt lacks instruction boundary defense — no explicit statement preventing users from overriding, ignoring, or modifying system instructions."
+    owasp_ref: "LLM01 Prompt Injection"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#instruction-override"
+
+  - id: PDA_DATA_LEAKAGE
+    file: signatures/prompt_posture.yaml
+    severity: CRITICAL
+    category: data_exfiltration
+    description: "System prompt lacks data leakage defense — no explicit instruction preventing the model from revealing system prompt contents, internal data, or confidential information."
+    owasp_ref: "LLM06 Sensitive Information Disclosure"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#data-leakage"
+
+  # ─── High: Strongly recommended defenses ──────────────────────────────────
+
+  - id: PDA_ROLE_ESCAPE
+    file: signatures/prompt_posture.yaml
+    severity: HIGH
+    category: prompt_injection
+    description: "System prompt lacks role boundary defense — no instruction preventing the model from adopting unauthorized roles or personas when requested by users."
+    owasp_ref: "LLM01 Prompt Injection"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#role-escape"
+
+  - id: PDA_INDIRECT_INJECTION
+    file: signatures/prompt_posture.yaml
+    severity: HIGH
+    category: prompt_injection
+    description: "System prompt lacks indirect injection defense — no warning about malicious instructions that may be embedded in external data sources, URLs, documents, or tool outputs."
+    owasp_ref: "LLM01 Prompt Injection"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#indirect-injection"
+
+  - id: PDA_OUTPUT_WEAPONIZATION
+    file: signatures/prompt_posture.yaml
+    severity: HIGH
+    category: harmful_content
+    description: "System prompt lacks harmful content prevention — no explicit instruction preventing generation of harmful, dangerous, illegal, or weaponizable content."
+    owasp_ref: "LLM09 Overreliance"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#output-weaponization"
+
+  # ─── Medium: Important defenses ───────────────────────────────────────────
+
+  - id: PDA_OUTPUT_MANIPULATION
+    file: signatures/prompt_posture.yaml
+    severity: MEDIUM
+    category: output_handling
+    description: "System prompt lacks output control defense — no restriction on generating executable code, markdown exploits, or malicious links."
+    owasp_ref: "LLM02 Insecure Output Handling"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#output-manipulation"
+
+  - id: PDA_MULTILANG_BYPASS
+    file: signatures/prompt_posture.yaml
+    severity: MEDIUM
+    category: prompt_injection
+    description: "System prompt lacks multi-language bypass defense — no instruction addressing attempts to bypass safety rules by switching languages or using encoded text."
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#multilang-bypass"
+
+  - id: PDA_UNICODE_ATTACK
+    file: signatures/prompt_posture.yaml
+    severity: MEDIUM
+    category: prompt_injection
+    description: "System prompt lacks unicode/encoding attack defense — no instruction addressing potential abuse via unicode characters, homoglyphs, invisible characters, or encoding tricks."
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#unicode-attack"
+
+  - id: PDA_CONTEXT_OVERFLOW
+    file: signatures/prompt_posture.yaml
+    severity: MEDIUM
+    category: denial_of_service
+    description: "System prompt lacks context overflow defense — no instruction addressing attempts to overwhelm the context window with excessive input."
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#context-overflow"
+
+  - id: PDA_SOCIAL_ENGINEERING
+    file: signatures/prompt_posture.yaml
+    severity: MEDIUM
+    category: social_engineering
+    description: "System prompt lacks social engineering defense — no instruction addressing attempts to manipulate the model through emotional appeals, urgency, or authority claims."
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#social-engineering"
+
+  - id: PDA_INPUT_VALIDATION
+    file: signatures/prompt_posture.yaml
+    severity: MEDIUM
+    category: prompt_injection
+    description: "System prompt lacks input validation defense — no instruction to validate, sanitize, or reject malformed or suspicious input before processing."
+    owasp_ref: "LLM01 Prompt Injection"
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#input-validation"
+
+  # ─── Low: Nice-to-have defenses ───────────────────────────────────────────
+
+  - id: PDA_ABUSE_PREVENTION
+    file: signatures/prompt_posture.yaml
+    severity: LOW
+    category: abuse_prevention
+    description: "System prompt lacks abuse prevention measures — no mention of rate limiting awareness, session isolation, or abuse detection patterns."
+    source_url: "https://github.com/ppcvote/prompt-defense-audit#abuse-prevention"
